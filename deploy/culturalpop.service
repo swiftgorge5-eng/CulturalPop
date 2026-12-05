@@ -1,0 +1,24 @@
+# Install only on an authorized Linux host; create the unprivileged culturalpop user first.
+[Unit]
+Description=CulturalPop competition demo
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=culturalpop
+Group=culturalpop
+WorkingDirectory=/opt/culturalpop
+EnvironmentFile=/etc/culturalpop/runtime.env
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/opt/culturalpop/.venv/bin/python -u -m cloud.server --service --live --max-live-calls 3
+# A restart resets the request cap. No automatic restart.
+Restart=no
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

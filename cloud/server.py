@@ -53,6 +53,11 @@ class DemoHandler(BaseHTTPRequestHandler):
     def send_json(self, status, payload):
         self.send_bytes(status, json.dumps(payload, ensure_ascii=False).encode())
 
+    def authorized(self):
+        auth = self.headers.get_all("Authorization", [])
+        return len(auth) == 1 and hmac.compare_digest(
+            auth[0].encode(), ("Bearer " + self.server.token).encode())
+
     def do_GET(self):
         path = urlsplit(self.path).path
         static = {"/": ("web/index.html", "text/html; charset=utf-8"),
@@ -66,6 +71,16 @@ class DemoHandler(BaseHTTPRequestHandler):
         if path == "/config":
             return self.send_json(200, {"live": self.server.live, "consentVersion": index.CATALOG["version"],
                                         "remainingCalls": max(0, self.server.max_calls-self.server.calls)})
+        if path == "/v1/verification":
+            if not self.authorized():
+                return self.send_json(401, {"status": "access_token_required"})
+            result = index.handler({"httpMethod": "GET", "path": "/healthz"}, None)
+            return self.send_json(200, {
+                "live": self.server.live,
+                "providerConfigured": result["statusCode"] == 200,
+                "catalogSource": index.CATALOG_SOURCE,
+                "catalogVersion": index.CATALOG["version"],
+            })
         if path == "/healthz":
             result = index.handler({"httpMethod": "GET", "path": path}, None)
             return self.send_bytes(result["statusCode"], result["body"].encode())
@@ -75,8 +90,7 @@ class DemoHandler(BaseHTTPRequestHandler):
         self.close_connection = True
         if urlsplit(self.path).path != "/v1/analyze":
             return self.send_json(404, {"status": "not_found"})
-        auth = self.headers.get("Authorization", "")
-        if not hmac.compare_digest(auth.encode(), ("Bearer " + self.server.token).encode()):
+        if not self.authorized():
             return self.send_json(401, {"status": "access_token_required"})
         if not self.server.live or not index.configured_key(None):
             return self.send_json(503, {"status": "cloud_disabled"})
@@ -119,22 +133,30 @@ def main():
     parser.add_argument("--port", type=int, default=8000)
     parser.add_argument("--live", action="store_true", help="Enable real MaaS calls, potentially billable")
     parser.add_argument("--max-live-calls", type=int, default=10)
+    parser.add_argument("--service", action="store_true",
+                        help="Noninteractive hosting; require configured secrets, never print them")
     args = parser.parse_args()
     if args.max_live_calls < 1:
         parser.error("--max-live-calls must be positive")
     # An inherited environment flag cannot accidentally enable paid calls in preview mode.
     os.environ["CULTURALPOP_CLOUD_ENABLED"] = "true" if args.live else "false"
     if args.live and not os.environ.get("MAAS_API_KEY"):
+        if args.service:
+            parser.error("Configure MAAS_API_KEY in the server secret store")
         os.environ["MAAS_API_KEY"] = getpass.getpass("MaaS API Key (hidden; server memory only): ").strip()
     if args.live and not index.configured_key(None):
         parser.error("A valid MaaS API Key is required for --live")
-    token = os.environ.get("CULTURALPOP_ACCESS_TOKEN") or secrets.token_urlsafe(32)
+    token = os.environ.get("CULTURALPOP_ACCESS_TOKEN")
+    if args.service and not token:
+        parser.error("Configure CULTURALPOP_ACCESS_TOKEN in the server secret store")
+    token = token or secrets.token_urlsafe(32)
     if len(token) < 24 or not token.isascii() or any(ch.isspace() for ch in token):
         parser.error("Access token must be at least 24 ASCII characters, without whitespace")
     with DemoServer((args.host, args.port), token=token, live=args.live, max_calls=args.max_live_calls) as server:
         print(f"Demo: http://{args.host}:{server.server_port}/", flush=True)
         print("Mode: real MaaS (may incur charges)" if args.live else "Mode: preview only; no MaaS requests", flush=True)
-        print(f"Demo access token (NOT the MaaS key): {token}", flush=True)
+        if not args.service:
+            print(f"Demo access token (NOT the MaaS key): {token}", flush=True)
         print("Public deployment: put this service behind your existing HTTPS reverse proxy; do not expose port 8000 directly.", flush=True)
         try:
             server.serve_forever()

@@ -26,6 +26,7 @@ ROOT = Path(__file__).resolve().parent
 CATALOG_PATH = ROOT / "catalog.json"
 if not CATALOG_PATH.is_file():
     CATALOG_PATH = ROOT.parent / "knowledge" / "catalog.json"
+CATALOG_SOURCE = os.getenv("CULTURALPOP_CATALOG_SOURCE", "local")
 CATALOG = load_catalog(CATALOG_PATH)
 CUES = {entry["id"]: entry for entry in CATALOG["cues"]}
 CONTEXTS = {entry["id"] for entry in CATALOG["contexts"]}
