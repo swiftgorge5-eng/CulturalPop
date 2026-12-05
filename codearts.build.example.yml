@@ -1,0 +1,9 @@
+# CodeArts Build 代码化构建示例。若使用图形化构建，直接按 START_CODEARTS.md 操作。
+version: 2.0
+steps:
+  BUILD:
+    - harmonyos:
+        name: "CulturalPop API12 debug HAP"
+        inputs:
+          command: |
+            sh scripts/build_codearts.sh debug

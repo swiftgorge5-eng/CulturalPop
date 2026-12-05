@@ -1,0 +1,16 @@
+{
+  "string": [
+    {
+      "name": "app_name",
+      "value": "世界悄悄话"
+    },
+    {
+      "name": "module_desc",
+      "value": "用照片探索陌生场景里的文化线索。"
+    },
+    {
+      "name": "camera_reason",
+      "value": "用于在世界悄悄话里取景并拍下文化场景。"
+    }
+  ]
+}

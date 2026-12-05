@@ -1,0 +1,118 @@
+{
+  "synthetic": true,
+  "cases": [
+    {
+      "id": "road_auto",
+      "file": "road.jpg",
+      "sha256": "91dabbfd1119051010e681a54ba66b74e58f39b4ff6ed45c68616201e774e2c2",
+      "context": "auto",
+      "expected": [
+        {
+          "id": "us_ped_xing",
+          "bbox": [
+            0.31562,
+            0.48594,
+            0.68333,
+            0.57656
+          ]
+        }
+      ]
+    },
+    {
+      "id": "road_wrong_region",
+      "file": "road.jpg",
+      "sha256": "91dabbfd1119051010e681a54ba66b74e58f39b4ff6ed45c68616201e774e2c2",
+      "context": "jp",
+      "expected": []
+    },
+    {
+      "id": "menu_auto",
+      "file": "menu.jpg",
+      "sha256": "028b83bf149987e8c6da362beb81ede9a57a268ead609c5825cd191e8a333486",
+      "context": "auto",
+      "expected": [
+        {
+          "id": "jp_otoshi",
+          "bbox": [
+            0.38125,
+            0.475,
+            0.61875,
+            0.58594
+          ]
+        }
+      ]
+    },
+    {
+      "id": "grill_au",
+      "file": "grill.jpg",
+      "sha256": "38a5bca12b7a61d28efbf1a663bc930af1bea7df74a439f4b40da3c2777bec17",
+      "context": "au",
+      "expected": [
+        {
+          "id": "au_barbie",
+          "bbox": [
+            0.2625,
+            0.48594,
+            0.73646,
+            0.59844
+          ]
+        }
+      ]
+    },
+    {
+      "id": "grill_unknown_region",
+      "file": "grill.jpg",
+      "sha256": "38a5bca12b7a61d28efbf1a663bc930af1bea7df74a439f4b40da3c2777bec17",
+      "context": "auto",
+      "expected": []
+    },
+    {
+      "id": "plate_au",
+      "file": "plate.jpg",
+      "sha256": "b1800f04f939c9d1b56a0987bd61c5f57a23b571c15215e55bc060a2b1d5427a",
+      "context": "au",
+      "expected": [
+        {
+          "id": "au_bring_a_plate",
+          "bbox": [
+            0.26771,
+            0.49219,
+            0.73125,
+            0.56563
+          ]
+        }
+      ]
+    },
+    {
+      "id": "toy_au",
+      "file": "toy.jpg",
+      "sha256": "21f6b72b3b33617107b4fedd31e983d0007b7e984bce3b93a47260192020451a",
+      "context": "au",
+      "expected": []
+    },
+    {
+      "id": "no_cue",
+      "file": "empty.jpg",
+      "sha256": "e7d2882a3f467fafc5313ebd4e08ac39a33325fdb85b5820e12373b9ea6ff7e1",
+      "context": "auto",
+      "expected": []
+    },
+    {
+      "id": "fortune_jp",
+      "file": "fortune.jpg",
+      "sha256": "f78cb548ceaada9b60812e2157a992e3a3c2537a48e424e21e6561409dacc2ba",
+      "context": "jp",
+      "expected": [
+        {
+          "id": "live_*",
+          "bbox": [
+            0.3,
+            0.36,
+            0.7,
+            0.51
+          ]
+        }
+      ]
+    }
+  ]
+}
